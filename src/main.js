@@ -30,17 +30,17 @@ const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(60, 1, .06, 1
 const tick = (a, b) => async p => { title.progress(mix(a, b, p)); await new Promise(k => setTimeout(k, 0)); };
 const sky = new Sky(quality), post = new Post(), forest = new Forest(quality), snow = new Snow(), places = new Places(), props = new Props(), herd = new Herd(), sound = new Sound(); let glass, traffic; const wx = { mode: 'auto', now: .35 };
 // settings survive a reload
-const opt = { time: 'night', paint: 'white', assist: true, snow: 'auto', beam: true, wipers: 'auto', sound: .9, music: .6, sharp: 'auto', rate: 'steady' }; try { Object.assign(opt, JSON.parse(localStorage.getItem('lapland') || '{}')); } catch { /* private window */ } if (Q.get('time')) opt.time = Q.get('time'); if (Q.get('paint')) opt.paint = Q.get('paint'); if (!PAINTS[opt.paint]) opt.paint = 'white';
+const opt = { time: 'night', paint: 'white', assist: true, snow: 'auto', beam: false, wipers: 'auto', sound: .9, music: .6, sharp: 'auto', rate: 'steady' }; try { Object.assign(opt, JSON.parse(localStorage.getItem('lapland') || '{}')); } catch { /* private window */ } if (Q.get('time')) opt.time = Q.get('time'); if (Q.get('paint')) opt.paint = Q.get('paint'); if (!PAINTS[opt.paint]) opt.paint = 'white';
 const hands = new Hands($('#handbox')); let live = false, paused = false, day = opt.time === 'blue' ? 1 : 0;
 
 // headlamps
-const head = new THREE.SpotLight(0xffffff, 9, 0, 28 * Math.PI / 180, 0, 2); const HIGH = beamTexture(1), LOW = beamTexture(0); head.map = HIGH; head.castShadow = true;
+const head = new THREE.SpotLight(0xffffff, 9, 0, 28 * Math.PI / 180, 0, 2); const HIGH = beamTexture(1), LOW = beamTexture(0); head.map = opt.beam ? HIGH : LOW; head.castShadow = true;
 head.shadow.mapSize.set(2048, 1024); head.shadow.camera.near = .5; head.shadow.camera.far = 220; head.shadow.bias = -.0006; head.shadow.normalBias = .03;
 U.uHeadM.value = head.shadow.matrix; U.uHeadMap.value = head.map; scene.add(head, head.target);
 const moon = new THREE.DirectionalLight(0xc3d3ea, .034); moon.position.copy(MOON).multiplyScalar(100); scene.add(moon, moon.target);
 
 let car;
-const st = { x: 0, z: 0, h: 0, v: 13, steer: 0, y: 0, pitch: 0, roll: 0, spin: 0, brake: 0, auto: true, i: 0, d: 1.78, view: Q.get('view') || 'cockpit', yaw: 0, look: 0, high: true, high_: true, in: 0, idle: 0 }; let maxScale = quality.scale;
+const st = { x: 0, z: 0, h: 0, v: 13, steer: 0, y: 0, pitch: 0, roll: 0, spin: 0, brake: 0, auto: true, i: 0, d: 1.78, view: Q.get('view') || 'cockpit', yaw: 0, look: 0, high: opt.beam, high_: opt.beam, in: 0, idle: 0 }; let maxScale = quality.scale;
 const place = f => { const i = road.w(Math.round(f * road.N)), d = 1.78; st.x = road.x[i] - road.tz[i] * d; st.z = road.z[i] + road.tx[i] * d; st.h = Math.atan2(-road.tx[i], -road.tz[i]); st.y = NaN; st.turn = 0; st.i = i; st.d = d; st.steer = st.in = 0; };
 // places to start from in the menu, a little before each sight
 const START = { village: road.N - 400, shore: 2600, strait: BRIDGES[0].i - 210, heath: iu(7.4), cafe: SPOT.cafe - 190, mire: iu(11.9), river: iu(15.2), church: SPOT.church - 320, birch: iu(20.9), fell: iu(24.2), igloos: SPOT.lodge - 180, hills: iu(32) };

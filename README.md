@@ -28,7 +28,7 @@ The top buttons open settings, toggle **Auto**, switch cameras and control sound
 | T | Midnight or blue hour |
 | H | Hand control through the webcam |
 | P | Autopilot |
-| L | High beam (dips by itself for oncoming cars) |
+| L | High beam (off by default, dips automatically for oncoming cars when enabled) |
 | V | Wipers: auto, on, off |
 | N | Snow: auto, heavy, clear |
 | M | Sound |
