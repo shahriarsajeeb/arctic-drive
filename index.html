@@ -162,7 +162,6 @@
       font: inherit;
       font-size: clamp(16px, 1.35vw, 21px);
       text-shadow: 0 0 12px #05070acc, 0 0 3px #05070a99;
-      cursor: pointer;
       transition: opacity 0.5s ease;
       animation: tune 1.2s ease backwards;
     }
@@ -215,8 +214,8 @@
       opacity: 0;
       pointer-events: none;
     }
-    body.driving, body.driving * {
-      cursor: none !important;
+    body, #tune, #touch button {
+      cursor: none;
     }
     @media (max-width: 760px) {
       #card {
@@ -254,6 +253,7 @@
       pointer-events: none;
     }
     #pause {
+      cursor: auto;
       position: fixed;
       inset: 0;
       z-index: 2;

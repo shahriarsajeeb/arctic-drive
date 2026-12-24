@@ -1,5 +1,5 @@
 // Pause screen: the picture stays visible behind it, so every setting shows its effect at once.
-const KEYS = [['W A S D', 'Drive (arrows work too)'], ['Space', 'Brake'], ['Hold S', 'Reverse, when stopped'], ['P', 'Autopilot'], ['H', 'Hand control'], ['C', 'Camera'], ['T', 'Time of day'], ['L', 'High beam'], ['V', 'Wipers'], ['N', 'Snowfall'], ['M', 'Sound'], ['F', 'Frames per second'], ['Mouse', 'Look around'], ['Hold click', 'Drive. Move sideways to steer'], ['Right click', 'Brake'], ['Esc', 'Pause and resume']];
+const KEYS = [['W A S D', 'Drive (arrows work too)'], ['Space', 'Brake'], ['Hold S', 'Reverse, when stopped'], ['P', 'Autopilot'], ['H', 'Hand control'], ['C', 'Camera'], ['T', 'Time of day'], ['L', 'High beam'], ['V', 'Wipers'], ['N', 'Snowfall'], ['M', 'Sound'], ['F', 'Frames per second'], ['Drag', 'Look around'], ['Shift + click', 'Hold to drive. Move sideways to steer'], ['Right click', 'Brake'], ['Esc', 'Pause and resume']];
 import { PAINTS } from './paint.js';
 const ROWS = [
   ['go', 'Drive from', [['village', 'Lake village'], ['shore', 'Lake shore'], ['strait', 'Strait bridge'], ['heath', 'Pine heath'], ['cafe', 'Café and chargers'], ['mire', 'Open mire'], ['river', 'River valley'], ['church', 'Church village'], ['birch', 'Birch slopes'], ['fell', 'Open fell'], ['igloos', 'Glass igloos'], ['hills', 'Spruce hills']]],

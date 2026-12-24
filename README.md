@@ -33,11 +33,11 @@ The top buttons open settings, toggle **Auto**, switch cameras and control sound
 | N | Snow: auto, heavy, clear |
 | M | Sound |
 | F | Show or hide the frames per second |
-| Mouse | Look around |
-| Hold the mouse button | Drive. Move sideways to steer |
+| Click and drag on a mouse or touchpad | Look around |
+| Shift + hold the left mouse button | Drive. Move sideways to steer |
 | Right button (two fingers on a touchpad) | Brake. Keep holding from a standstill to reverse |
 
-The cursor is hidden while you drive, and Esc brings it back together with the menu. The code is in `src/mouse.js`.
+The cursor is visible only in the Esc menu. Moving the mouse without pressing a button leaves the camera alone. The code is in `src/mouse.js`.
 
 ## The opening
 

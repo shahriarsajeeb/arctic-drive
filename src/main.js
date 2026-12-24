@@ -101,7 +101,7 @@ function hud() {
   const view = { cockpit: 'Cockpit', chase: 'Outside', scenic: 'Scenic' }[st.view];
   const hint = mobile
     ? st.auto ? 'Autopilot · Hold a driving control to take over' : hands.on ? 'You are steering by hand' : 'Hold Brake to reverse · Swipe to look around'
-    : (st.auto ? st.view === 'scenic' ? 'Autopilot is driving. Lean back' : 'Autopilot is driving. W A S D or hold the mouse button to take over' : hands.on ? 'You are steering by hand' : 'You are driving. P for autopilot') + ' · Esc for settings';
+    : (st.auto ? st.view === 'scenic' ? 'Autopilot is driving. Lean back' : 'Autopilot is driving. Drag to look around · W A S D to take over' : hands.on ? 'You are steering by hand' : 'You are driving. P for autopilot') + ' · Esc for settings';
   h.innerHTML = `<b>${view}</b><br>${hint}`;
   h.style.opacity = 1;
   clearTimeout(hudT);
@@ -202,7 +202,7 @@ function drive(dt) {
 
 let snap = true, shot = { t: 0, p: new THREE.Vector3(), kind: 0 }; const vA = new THREE.Vector3(), vB = new THREE.Vector3(), camP = new THREE.Vector3(), camL = new THREE.Vector3();
 function camera(dt, t) {
-  { const [x, y] = mouse.look(dt); if (Math.abs(x) + Math.abs(y) > 1e-5) { st.yaw = clamp(st.yaw - x, -2.6, 2.6); st.look = clamp(st.look - y, -.6, .7); st.idle = 0; } }
+  { const [x, y] = mouse.look(dt); if (mouse.looking || x || y) { st.yaw = clamp(st.yaw - x, -2.6, 2.6); st.look = clamp(st.look - y, -.6, .7); st.idle = 0; } }
   if ((st.idle = (st.idle || 0) + dt) > 3.5 && st.v > 2) { const k = Math.exp(-dt * 1.6); st.yaw *= k; st.look *= k; }   // eyes drift back to the road
   const R = car.root, set = (f, near) => { f = Math.min(f, 2 * Math.atan(1.33 / cam.aspect) * 180 / Math.PI); /* very wide windows: crop, never stretch */ if (cam.fov !== f || cam.near !== near) { cam.fov = f; cam.near = near; cam.updateProjectionMatrix(); } };
   const cock = st.view === 'cockpit'; car.part.windscreen.visible = car.part.glass.visible = !cock; glass.group.children.forEach(c => { if (c !== glass.blades) c.visible = cock; });
