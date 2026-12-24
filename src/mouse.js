@@ -6,15 +6,19 @@ export class Mouse {
   /** `released` is called when the browser gives the cursor back, which is what Esc does first */
   constructor(canvas, released) {
     this.canvas = canvas;
-    canvas.addEventListener("pointerdown", e => { if (!this.on) return; if (e.pointerType === "touch") { this.touch = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); return; } this.press(e.buttons); this.ask(); });
+    canvas.addEventListener("pointerdown", e => { if (!this.on) return; if (e.pointerType === "touch") { this.finger = e.pointerId; this.touch = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); return; } this.press(e.buttons); this.ask(); });
     canvas.addEventListener("pointermove", e => {
       if (!this.on) return;
-      if (e.pointerType === "touch") { if (this.touch) { this.x += (e.clientX - this.touch[0]) * 1.4; this.y += (e.clientY - this.touch[1]) * 1.4; this.touch = [e.clientX, e.clientY]; } return; }
+      if (e.pointerType === "touch") { if (this.touch && this.finger === e.pointerId) { this.x += (e.clientX - this.touch[0]) * 1.4; this.y += (e.clientY - this.touch[1]) * 1.4; this.touch = [e.clientX, e.clientY]; } return; }
       this.press(e.buttons); const lim = v => Math.max(-160, Math.min(160, v || 0)), dx = lim(e.movementX), dy = lim(e.movementY); // browsers now and then report one enormous step
       if (this.buttons & 3) this.steer = Math.max(-1, Math.min(1, this.steer - dx * .004)); else { this.x += dx; this.y += dy; }
     });
-    addEventListener("pointerup", e => { this.touch = null; this.press(e.pointerType === "touch" ? 0 : e.buttons); });
-    addEventListener("pointercancel", () => { this.touch = null; this.press(0); });
+    const release = e => {
+      if (e.pointerType !== "touch") this.press(e.type === "pointerup" ? e.buttons : 0);
+      else if (e.pointerId === this.finger) this.touch = null;
+    };
+    addEventListener("pointerup", release);
+    addEventListener("pointercancel", release);
     addEventListener("blur", () => this.press(0));
     canvas.addEventListener("contextmenu", e => e.preventDefault());
     addEventListener("wheel", e => { if (this.on || e.ctrlKey) e.preventDefault(); }, { passive: false }); // no pinch zoom, no swipe back to the previous page
@@ -28,7 +32,7 @@ export class Mouse {
   /** hide the cursor and hold it; call from a click or key press where possible */
   take() { this.on = true; this.x = this.y = this.steer = 0; this.press(0); document.body.classList.add("driving"); this.ask(); }
   /** hand the cursor back */
-  give() { this.on = false; this.press(0); document.body.classList.remove("driving"); if (document.pointerLockElement) document.exitPointerLock(); }
+  give() { this.on = false; this.touch = null; this.press(0); document.body.classList.remove("driving"); if (document.pointerLockElement) document.exitPointerLock(); }
   ask() { // right after Esc browsers refuse for about a second; the cursor stays invisible through CSS meanwhile
     if (this.locked || !this.on || !this.canvas.requestPointerLock || matchMedia("(pointer: coarse)").matches) return;
     const again = () => { clearTimeout(this.retry); if (!this.tried) { this.tried = true; this.retry = setTimeout(() => this.ask(), 1500); } else this.tried = false; };

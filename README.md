@@ -6,6 +6,12 @@
 
 [![Silent preview of Arctic Drive. Click to watch the full cinematic with sound.](docs/arctic-drive-intro.webp)](https://arcticdrive.becodemy.com/assets/film/arctic-drive-intro.mp4)
 
+## Play on a phone
+
+Choose **Tap for sound** during the intro, then tap the title screen when the game is ready. Hold **Drive** with your right thumb and steer with the left or right arrow. Hold **Brake** to stop and keep holding to reverse. Swipe the road to look around.
+
+The top buttons open settings, toggle **Auto**, switch cameras and control sound. If a call interrupts the audio, tap the speaker to resume it.
+
 ## Run locally
 
     npm ci

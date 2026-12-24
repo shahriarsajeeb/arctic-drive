@@ -2,6 +2,8 @@
 // end runs into the beginning. tools/theme.py holds the score.
 // Browsers keep a page silent until the first click or key press, so where that applies the corner of the picture asks for one.
 
+import { resumePlayback } from "./playback.js";
+
 const $ = s => document.querySelector(s), root = $("#load"), film = $("#film"), button = $("#tune"), label = $("#tune span");
 /** seconds: one round of the film, one round of the music, and the lead-in before the music's first beat in the file */
 const FILM = 25.8, ROUND = FILM * 2, LEAD = .5;
@@ -38,30 +40,45 @@ function follow() {
   if (Math.abs(late) > .35) play(((now - late) % ROUND + ROUND) % ROUND, .6);
 }
 /** needs a click or key press */
-function wake() { if (c && !running()) c.resume().then(() => { show(); begin(); }).catch(() => {}); }
+function wake() { if (c) resumePlayback(c).then(() => { show(); begin(); }).catch(() => {}); }
 function toggle() {
-  if (!running()) return wake();
+  if (!running()) {
+    if (c && !on) { on = true; out.gain.setTargetAtTime(level, c.currentTime, .12); }
+    return wake();
+  }
+  if (!on) wake();
   on = !on; out.gain.setTargetAtTime(on ? level : 0, c.currentTime, .12); show();
 }
 const press = e => {
   if (!c || over || root.classList.contains("ready")) return; // from then on the first press starts the drive, see title.js
-  if (e.type === "click") return wake();
+  if (e.type === "click") {
+    // The sound button handles its own tap. Resuming here as well can cause
+    // its click handler to see a running context and immediately mute it.
+    if (!button.contains(e.target)) wake();
+    return;
+  }
   if (e.metaKey || e.ctrlKey || e.altKey || /^(Escape|Tab|Shift|Control|Alt|Meta|CapsLock|F\d+)$/.test(e.key) || e.target === button) return;
   if (e.code === "KeyM" && running()) toggle(); else wake();
 };
 const away = () => { if (!c || over) return; if (document.hidden) { c.held = running(); c.suspend(); } else if (c.held) c.resume(); };
 
-async function load() {
+async function load(shown) {
   if (!level || !(window.AudioContext || window.webkitAudioContext)) return;
   try {
     c = new (window.AudioContext || window.webkitAudioContext)();
     out = c.createGain(); out.gain.value = level; out.connect(c.destination);
     c.addEventListener("statechange", () => { show(); begin(); });
     addEventListener("click", press, true); addEventListener("keydown", press, true); document.addEventListener("visibilitychange", away);
-    button.addEventListener("click", e => { e.stopPropagation(); if (e.detail) button.blur(); if (c && running()) toggle(); else wake(); }); // after a click the next key belongs to the game again
+    button.addEventListener("click", e => {
+      e.stopPropagation();
+      if (e.detail) button.blur();
+      toggle();
+    });
     film.addEventListener("timeupdate", follow);
     setTimeout(show, 350); // a site the visitor often plays sound on may start by itself; ask only if it did not
     // Register gesture handlers before waiting for the file, especially on slow connections.
+    await shown;
+    if (over) return;
     const file = await fetch("assets/film/theme.m4a").then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error(`theme ${r.status}`)));
     if (over) return;
     music = await c.decodeAudioData(file);
@@ -75,7 +92,7 @@ function close(after) {
 /** The drive begins (inside the first key press or click): the music carries over the dark title and dies away under the first kilometre, before the car's own music sets in. */
 function leave() {
   if (over) return; if (!c) { over = true; return; }
-  c.resume().then(() => {
+  resumePlayback(c).then(() => {
     if (!c) return; if (!voice && music && on) play(20.6, .25);
     const t = c.currentTime; out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(on ? level : 0, t); out.gain.setTargetAtTime(0, t + 2, 3);
   }).catch(() => {});

@@ -1,10 +1,19 @@
 // Synthesised in the browser: tyres on packed snow, wind, a faint motor, wiper sweeps, passing cars, and a slow generative score on the car stereo.
+import { resumePlayback } from './playback.js';
+
 export class Sound {
   vol = .9; music = .6; hush = false;
   level() { if (!this.c) return; const g = this.out.gain, t = this.c.currentTime, v = g.value; g.cancelScheduledValues(t); g.setValueAtTime(v, t); g.setTargetAtTime(this.on && !this.hush ? this.vol : 0, t, .12); }   // also while the sound is still coming up
   start() {
-    if (this.c) return this.c.resume(); this.prepare(); const c = this.c = this.made; c.resume(); this.on = true;
+    if (this.c) return this.resume();
+    try { this.prepare(); } catch (error) { this.made = null; console.warn('Audio unavailable', error); return; }
+    const c = this.c = this.made;
+    this.resume();
+    this.on = true;
     this.out.gain.setValueAtTime(0, c.currentTime); this.out.gain.linearRampToValueAtTime(this.hush ? 0 : this.vol, c.currentTime + 2.5); this.play();
+  }
+  resume() {
+    if (this.c) resumePlayback(this.c).catch(error => console.warn('Audio resume failed', error));
   }
   /** Opening the sound device and building the reverb hold the page for about .2 s, so it is done behind the loading picture. Nothing plays until start(). */
   prepare() {

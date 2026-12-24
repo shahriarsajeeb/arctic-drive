@@ -17,6 +17,7 @@ import { Herd } from './herd.js';
 import { Props } from './props.js';
 import { Sound } from './audio.js';
 import { Mouse } from './mouse.js';
+import { TouchControls } from './touch.js';
 import { title } from './title.js'; import { theme } from './theme.js'; import { fetchDeer } from './deer.js';
 import { road, nearRoad, corridorH, terrainH, mix, clamp, noise, atI, iu, along, bridge, roam, padHere, openAt, limitAt, regionOf, REGIONS, BRIDGES, SPOT, STOPS, mireK, CUT } from './world.js';
 
@@ -51,16 +52,61 @@ function arrive(show = true) { const id = where(); if (id === lastPlace) return;
 function ground(x, z) { const n = nearRoad(x, z), i = n.i, f = n.f, d = n.d; if (Math.abs(d) >= CUT) return terrainH(x, z); return mix(corridorH(i, d, x, z), corridorH(road.w(i + 1), d, x, z), f); }
 
 const key = {}, mouse = new Mouse(canvas, () => pause(true));   // Esc gives the cursor back, and that pauses
+const nextCamera = () => set('view', { cockpit: 'chase', chase: 'scenic', scenic: 'cockpit' }[st.view]);
+const audible = () => !!(sound.on && sound.vol && sound.c?.state === 'running');
+const syncButtons = () => touch.update(st.auto, audible());
+function toggleAudio() {
+  // A suspended device needs a fresh user gesture, not another mute.
+  const wasPlaying = audible();
+  sound.start();
+  if (sound.c) {
+    if (!sound.vol) set('sound', .9);
+    if (wasPlaying || !sound.on) sound.toggle();
+    if (!sound.on) theme.end();
+  }
+  syncButtons();
+}
+const touch = new TouchControls($('#touch'), {
+  takeOver() {
+    if (hands.on) set('hands', false);
+    if (st.view === 'scenic') set('view', 'chase');
+    if (st.auto) set('auto', false);
+  },
+  action(name) {
+    if (name === 'pause') return pause(true);
+    if (name === 'audio') return toggleAudio();
+    sound.resume();
+    if (name === 'camera') nextCamera();
+    if (name === 'auto') {
+      if (st.view === 'scenic') set('view', 'chase');
+      touch.reset();
+      set('auto', !st.auto);
+    }
+  },
+  wake() { if (sound.on && sound.c?.state !== 'running') sound.resume(); },
+});
 addEventListener('keydown', e => {
   if (!live) return; if (e.code === 'Escape') { e.preventDefault(); if (!e.repeat && performance.now() - mouse.lost > 400) pause(!paused); return; } if (paused || e.metaKey || e.ctrlKey || e.altKey) return; mouse.ask();
   key[e.code] = 1; if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); if (e.repeat) return;
-  if (e.code === 'KeyC') set('view', { cockpit: 'chase', chase: 'scenic', scenic: 'cockpit' }[st.view]); if (e.code === 'KeyT') set('time', opt.time === 'blue' ? 'night' : 'blue'); if (e.code === 'KeyH') set('hands', !hands.on);
-  sound.start(); if (e.code === 'KeyM') { if (sound.started2) sound.toggle(); theme.end(); } sound.started2 = true;
+  if (e.code === 'KeyC') nextCamera(); if (e.code === 'KeyT') set('time', opt.time === 'blue' ? 'night' : 'blue'); if (e.code === 'KeyH') set('hands', !hands.on);
+  if (e.code === 'KeyM') toggleAudio(); else sound.start();
   if (e.code === 'KeyV') set('wipers', { auto: 'on', on: 'off', off: 'auto' }[opt.wipers]); if (e.code === 'KeyL') set('beam', !opt.beam); if (e.code === 'KeyN') set('snow', { auto: 'heavy', heavy: 'clear', clear: 'auto' }[opt.snow]);
   if (e.code === 'KeyP') set('auto', !st.auto); if (e.code === 'KeyF') meter.show(!meter.on);
 });
 addEventListener('keyup', e => key[e.code] = 0); addEventListener('blur', () => { for (const k in key) key[k] = 0; });
-let hudT; function hud() { const h = $('#hud'); h.innerHTML = `<b>${{ cockpit: 'Cockpit', chase: 'Outside', scenic: 'Scenic' }[st.view]}</b><br>${st.auto ? st.view === 'scenic' ? 'Autopilot is driving. Lean back' : 'Autopilot is driving. W A S D or hold the mouse button to take over' : hands.on ? 'You are steering by hand' : 'You are driving. P for autopilot'} · Esc for settings`; h.style.opacity = 1; clearTimeout(hudT); hudT = setTimeout(() => h.style.opacity = 0, 5000); }
+let hudT;
+function hud() {
+  syncButtons();
+  const h = $('#hud'), mobile = touch.coarse.matches;
+  const view = { cockpit: 'Cockpit', chase: 'Outside', scenic: 'Scenic' }[st.view];
+  const hint = mobile
+    ? st.auto ? 'Autopilot · Hold a driving control to take over' : hands.on ? 'You are steering by hand' : 'Hold Brake to reverse · Swipe to look around'
+    : (st.auto ? st.view === 'scenic' ? 'Autopilot is driving. Lean back' : 'Autopilot is driving. W A S D or hold the mouse button to take over' : hands.on ? 'You are steering by hand' : 'You are driving. P for autopilot') + ' · Esc for settings';
+  h.innerHTML = `<b>${view}</b><br>${hint}`;
+  h.style.opacity = 1;
+  clearTimeout(hudT);
+  hudT = setTimeout(() => h.style.opacity = 0, 5000);
+}
 
 function get(k) { return k === 'view' ? st.view : k === 'auto' ? st.auto : k === 'hands' ? hands.on : k === 'go' ? lastStart() : k === 'hz' ? pace.hz : opt[k]; }
 function set(k, v) {
@@ -79,7 +125,18 @@ function apply(k) {
 /** the browser's question about the camera needs a cursor */
 function lend() { navigator.permissions?.query({ name: 'camera' }).then(p => p.state === 'granted').catch(() => false).then(known => { if (!known && !hands.live && !paused) mouse.give(); }); }
 const menu = new Menu($('#pause'), get, set, on => pause(on));
-function pause(on) { if (paused === on) return; paused = on; for (const k in key) key[k] = 0; menu.show(on); if (on) theme.end(); sound.hush = on; sound.level(); $('#hud').style.opacity = 0; if (on) mouse.give(); else { mouse.take(); canvas.focus(); hud(); } }
+function pause(on) {
+  if (paused === on) return;
+  paused = on;
+  touch.show(live && !on);
+  for (const k in key) key[k] = 0;
+  menu.show(on);
+  if (on) theme.end(); else sound.resume();
+  sound.hush = on;
+  sound.level();
+  $('#hud').style.opacity = 0;
+  if (on) mouse.give(); else { mouse.take(); canvas.focus(); hud(); }
+}
 document.addEventListener('visibilitychange', () => { if (document.hidden && live) pause(true); });
 /** Time of day fades over a few seconds, also while paused. */
 function mood(dt) {
@@ -92,7 +149,10 @@ function brakeFor(g, vl, rate) { if (g > 160) return 9; if (g < .5) return st.v 
 const giveWay = (rate, room) => Math.min(brakeFor(herd.block(st.i, st.dir || 1) - room, 0, rate), st.d * (st.dir || 1) > 0 ? brakeFor(traffic.gap - room - 1, traffic.lead, rate) : 9);   // reindeer on the road, and whoever drives in front
 
 function drive(dt) {
-  const grip = !hands.on && mouse.go, back = key.KeyS || key.ArrowDown || (!hands.on && mouse.stop), up = key.KeyW || key.ArrowUp || grip, dn = back || key.Space, lr = (key.KeyA || key.ArrowLeft ? 1 : 0) - (key.KeyD || key.ArrowRight ? 1 : 0);
+  const held = touch.held, grip = !hands.on && mouse.go;
+  const back = key.KeyS || key.ArrowDown || held.has('brake') || (!hands.on && mouse.stop);
+  const up = (key.KeyW || key.ArrowUp || grip || held.has('drive')) && !held.has('brake'), dn = back || key.Space;
+  const lr = (key.KeyA || key.ArrowLeft || held.has('left') ? 1 : 0) - (key.KeyD || key.ArrowRight || held.has('right') ? 1 : 0);
   if ((up || dn || lr) && st.view !== 'scenic' && st.auto) { st.auto = false; hud(); }
   const n = nearRoad(st.x, st.z); st.i = n.i; st.d = n.d; let acc = 0, want = 0; const yard = padHere(st.i, st.d), gap = openAt(st.i, Math.sign(st.d)), lim = limitAt(st.i) / 3.6; const L_ = 2.875; const fx = -Math.sin(st.h), fz = -Math.cos(st.h), dir = fx * road.tx[st.i] + fz * road.tz[st.i] >= 0 ? 1 : -1;
   // hands in front of the camera drive; hands down hands over to the autopilot
@@ -185,7 +245,7 @@ function mirror() { // rear view, every other frame, only when someone can see i
   try {
     const first = Promise.all([groundMaterials(), loadCar(r), sky.loadStars()]); forest.fetch(); fetchDeer(); places.fetch(); const [mats, c] = await first; car = c; scene.add(car.root, sky.mesh, sky.stars);
     scene.add(await buildCorridor(mats.roadMat, tick(.17, .30))); scene.add(await buildTerrain(mats.snow, tick(.30, .47))); await forest.load(tick(.47, .61)); scene.add(forest.group); props.build(forest.tykky); scene.add(props.group); await tick(.61, .64)(1); await places.load(); await herd.load(forest); traffic = new Traffic(car, places.glow, LOW); places.park(c => shell(car, c, false)); glass = new Glass(car); scene.add(places.group, herd.group, traffic.group, traffic.light, traffic.light.target, snow.group);
-    place(Q.get('at') ? +Q.get('at') : (START[Q.get('from')] ?? START.village) / road.N); apply(); mood(0); try { sound.prepare(); } catch { /* no sound device: start() tries again */ } await car.display.ready.catch(() => {}); await tick(.64, .68)(1); resize(); addEventListener('resize', resize); 
+    place(Q.get('at') ? +Q.get('at') : (START[Q.get('from')] ?? START.village) / road.N); apply(); mood(0); try { sound.prepare(); } catch { sound.made = null; /* start() retries on the first gesture */ } await car.display.ready.catch(() => {}); await tick(.64, .68)(1); resize(); addEventListener('resize', resize);
     // Everything is drawn once behind the opening film, so no view has to be prepared later. The graphics driver prepares the
     // materials on its own threads first; drawing without that would hold film and page for two seconds.
     { for (let i = 0; i < 8; i++) { cam.updateMatrixWorld(); sky.update(r, cam, true); if (i % 3 === 2) await tick(.68, .72)(i / 8); }
@@ -193,8 +253,11 @@ function mirror() { // rear view, every other frame, only when someone can see i
     let n = 0; for (const w of [v, 'chase', 'scenic', 'cockpit', v]) { st.view = w; snap = true; for (let i = 0; i < 3; i++) { step(i ? .001 : .016); await tick(.86, .99)(++n / 15); } } herd.warm(null); snap = true; step(.016); }
     window.lapland = { mouse, title, theme, st, car, place, step, drive, key, sound, set, get, opt, pause, hands, menu, r, glass, traffic, places, herd, snow, wx, sound, scene, cam, post, sky, forest, props, SPOT, START, road, head, moon, U, pace, get fps() { return pace.fps; }, snap: () => snap = true };
     title.ready(() => { // the first key or click: sound, a hidden cursor, and the picture comes up out of the dark
-      theme.leave(); sound.start(); sound.started2 = true; if (theme.muted) sound.toggle(); mouse.take(); canvas.focus(); requestAnimationFrame(frame); const t0 = performance.now() + 1300;
-      (function f() { const k = clamp((performance.now() - t0) / 2200); post.fu.uFade.value = k; if (k < 1) requestAnimationFrame(f); })(); setTimeout(() => { live = true; if (document.hidden) pause(true); }, 1300); setTimeout(() => { if (!paused) hud(); }, 2700);
+      theme.leave(); sound.start();
+      if (theme.muted && sound.on) sound.toggle();
+      sound.c?.addEventListener('statechange', syncButtons);
+      syncButtons(); mouse.take(); canvas.focus(); requestAnimationFrame(frame); const t0 = performance.now() + 1300;
+      (function f() { const k = clamp((performance.now() - t0) / 2200); post.fu.uFade.value = k; if (k < 1) requestAnimationFrame(f); })(); setTimeout(() => { live = true; if (document.hidden) pause(true); else touch.show(true); }, 1300); setTimeout(() => { if (!paused) hud(); }, 2700);
     });
   } catch (e) { console.error(e); title.fail('Could not start: ' + e.message); }
 })();

@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <link rel="icon" href="data:,">
     <link rel="preload" as="image" href="/assets/film/arctic-drive.jpg" fetchpriority="high">
     <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/familjen-grotesk-latin-500-normal.woff2" crossorigin>
@@ -446,6 +446,7 @@
       margin: 8px 0 0;
     }
     </style>
+    <link rel="stylesheet" href="/src/touch.css">
   </head>
   <body>
     <canvas id="c" tabindex="0" aria-label="Driving view"></canvas>
@@ -453,6 +454,28 @@
     <div id="fps" hidden></div>
     <div id="handbox" hidden>
       <canvas width="352" height="264" aria-hidden="true"></canvas><p role="status"></p>
+    </div>
+    <div id="touch" role="group" aria-label="Driving controls" hidden>
+      <button class="pause" data-action="pause" aria-label="Pause and settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="3.5"/></svg>
+      </button>
+      <div class="tools">
+        <button data-action="auto" aria-label="Autopilot" aria-pressed="true">Auto</button>
+        <button data-action="camera" aria-label="Change camera">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>
+        </button>
+        <button data-action="audio" aria-label="Enable sound" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z"/><path class="waves" d="M16 9a5 5 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/><path class="muted" d="M16 10l5 5m0-5-5 5"/></svg>
+        </button>
+      </div>
+      <div class="steering">
+        <button data-hold="left" aria-label="Steer left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button data-hold="right" aria-label="Steer right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="pedals">
+        <button data-hold="brake" aria-label="Brake, hold to reverse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8l7 7 7-7"/></svg>Brake</button>
+        <button data-hold="drive" aria-label="Accelerate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16l7-7 7 7"/></svg>Drive</button>
+      </div>
     </div>
     <div id="pause" role="dialog" aria-modal="true" aria-labelledby="ph" hidden></div>
     <div id="load">

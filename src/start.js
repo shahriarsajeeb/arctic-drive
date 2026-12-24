@@ -2,9 +2,9 @@
 import { title } from "./title.js";
 import { theme } from "./theme.js";
 
+theme.load(title.shown);
 await title.shown;
 title.progress(.16, 1.3);
-theme.load();
 await title.ahead(12);
 import("./main.js").catch(e => { console.error(e); title.fail(`Could not start: ${e.message}`); });
 

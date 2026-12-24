@@ -1,0 +1,107 @@
+#touch { display: none; }
+#c { touch-action: none; }
+
+@media (any-pointer: coarse) {
+  :root {
+    --edge-left: max(14px, env(safe-area-inset-left));
+    --edge-right: max(14px, env(safe-area-inset-right));
+    --edge-top: max(12px, env(safe-area-inset-top));
+    --edge-bottom: max(18px, env(safe-area-inset-bottom));
+    --key-size: clamp(54px, min(17vw, 18vh), 78px);
+  }
+  #touch:not([hidden]) {
+    display: block;
+    position: fixed;
+    inset: var(--edge-top) var(--edge-right) var(--edge-bottom) var(--edge-left);
+    z-index: 1;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  #touch > * { position: absolute; display: flex; gap: 8px; }
+  #touch .tools, #touch .pedals { right: 0; }
+  #touch .steering, #touch .pedals { bottom: 0; }
+  #touch button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    pointer-events: auto;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    color: #f1f6fb;
+    font: 500 14px Familjen, system-ui, sans-serif;
+    background: #08131fcc;
+    border: 1px solid #dfedff55;
+    border-radius: 50%;
+    box-shadow: 0 2px 10px #0003;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+  }
+  #touch svg {
+    width: 23px;
+    height: 23px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  #touch [data-hold] {
+    width: var(--key-size);
+    height: var(--key-size);
+    background: #0c1929a8;
+    font-size: 12px;
+    border-radius: 32%;
+  }
+  #touch .steering svg { width: 50%; height: 50%; }
+  #touch [data-action="auto"] { width: 64px; border-radius: 24px; }
+  #touch [data-action="auto"][aria-pressed="true"], #touch button.held, #touch [data-action]:active {
+    background: #cce6ffed;
+    color: #101f2f;
+    border-color: #f1f8ff;
+  }
+  #touch [aria-pressed="true"] .muted, #touch [aria-pressed="false"] .waves { display: none; }
+  #hud {
+    bottom: calc(var(--edge-bottom) + var(--key-size) + 12px);
+    left: var(--edge-left);
+    right: var(--edge-right);
+    font-size: 13px;
+  }
+  #fps { top: calc(var(--edge-top) + 13px); left: calc(var(--edge-left) + 58px); right: auto; }
+  #handbox {
+    right: var(--edge-right);
+    bottom: calc(var(--edge-bottom) + var(--key-size) + 12px);
+    width: min(130px, 30vw);
+    pointer-events: none;
+  }
+  #handbox canvas { width: 100%; height: auto; }
+  #handbox p { margin-top: 3px; font-size: 12px; }
+  #tune {
+    top: var(--edge-top);
+    right: var(--edge-right);
+    background: #08131f99;
+    border: 1px solid #dfedff55;
+    border-radius: 24px;
+    min-height: 46px;
+    touch-action: manipulation;
+  }
+  #card { left: max(5vw, var(--edge-left)); right: max(5vw, var(--edge-right)); bottom: max(5vh, var(--edge-bottom)); }
+  #pause {
+    padding: max(5vh, var(--edge-top)) max(5vw, var(--edge-right)) var(--edge-bottom) max(5vw, var(--edge-left));
+    flex-direction: column;
+    gap: 20px;
+  }
+  #pause .val { flex-wrap: wrap; gap: 0 18px; }
+  #pause .val button, #pause input { min-height: 44px; }
+  #pause .side h3, #pause dl { display: none; }
+  #pause .side { padding: 0; }
+  #pause .credits { margin-top: 0; }
+}
+@media (any-pointer: coarse) and (max-width: 560px) {
+  #pause .row { grid-template-columns: minmax(0, 1fr); padding: 9px 0 4px; }
+  #pause .row p { grid-column: 1; }
+  #pause .many .lab { padding-top: 0; }
+}
