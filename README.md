@@ -1,6 +1,6 @@
 # Arctic Drive
 
-    npm install
+    npm ci
     npm run dev      # preview
     npm run build    # static site in dist/
 
@@ -76,9 +76,18 @@ Asset credits are in `public/CREDITS.md`, and for visitors in `public/credits.ht
 
 ## Publishing
 
-`npm run build` writes everything a web host needs to `dist/`. Any static host works, and it can sit in a subfolder.
+The public site is [Arctic Drive](https://arctic-drive-1uk.pages.dev). Cloudflare Pages uses Direct Upload. A push to GitHub alone does not release a new version.
 
-- **https** is needed for hand control and for the hidden cursor in some browsers.
-- **Caching:** let the host keep `assets/` for a day or longer, so that a second visit downloads almost nothing. Files under `assets/` with a code in their name can be kept for a year. `index.html` should always be checked again.
-- **Range requests** must be supported, as Safari needs them for the film. All common hosts do.
-- **Size:** a first visit downloads about 21 MB. The hand control files (25 MB) load only when someone switches it on. The large binary files are stored packed: after rebuilding one of them, run `node tools/pack.mjs`.
+From a clean checkout of the latest GitHub `master`, with Node 22.12+ and a Cloudflare login with Pages access, run these commands from the repository root so Wrangler includes the film Function.
+
+    npm ci
+    node --test
+    npm run build
+    npx wrangler pages deploy dist --project-name arctic-drive --branch master
+
+The build reports the size of `dist/` and checks the Pages Free plan limits of 20,000 files and 25 MiB per file. The printout includes the routing and header files. No R2 bucket is needed. After rebuilding a large model, run `node tools/pack.mjs` to restore its lossless compression.
+
+- The HTML revalidates on every visit. Vite gives JavaScript bundles content hashes and a one-year cache lifetime. Static assets and hand tracking files cache for one day. Change the URL when replacing a stable asset that must update immediately.
+- The browser selects one full-resolution film. The Pages Function in `functions/assets/film/` handles single byte ranges for video playback. Keep `public/_routes.json` in sync with the three film names. Only those MP4 requests count toward the Functions quota.
+- Verify a release with `curl -i --range 0-1 https://arctic-drive-1uk.pages.dev/assets/film/arctic-drive.mp4 -o /dev/null -D -`. Expect HTTP 206 and a two-byte response. Test the actual Pages deployment because Vite preview does not run Pages Functions or apply `_headers`.
+- Use HTTPS for the camera. The hand model, worker and WebAssembly load only after hand control is enabled.
