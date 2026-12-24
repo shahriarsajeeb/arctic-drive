@@ -32,3 +32,12 @@ test('invalid offsets and changed files', async () => {
   assert.equal((await film('bytes=0-1', { 'If-Range': '"old"' })).status, 200);
   assert.equal((await film('bytes=0-1,4-5')).status, 200);
 });
+
+test('Pages asset stream without Content-Length supports a Safari probe', async () => {
+  const path = '/assets/film/arctic-drive.mp4';
+  const request = new Request('https://example.com' + path, { headers: { Range: 'bytes=0-1' } });
+  const env = { ASSETS: { fetch: () => new Response('0123', { headers: { 'Content-Type': 'video/mp4' } }) } };
+  const response = await onRequest({ request, env });
+  assert.equal(response.status, 206);
+  assert.equal(await response.text(), '01');
+});

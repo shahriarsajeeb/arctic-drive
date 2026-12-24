@@ -1,4 +1,4 @@
-import { readdirSync, statSync } from 'node:fs';
+import { readdirSync, statSync, writeFileSync } from 'node:fs';
 
 const MiB = 1024 ** 2;
 const files = readdirSync('dist', { recursive: true })
@@ -12,3 +12,8 @@ if (files.length > 20000) throw new Error('Over the Pages Free plan file count l
 for (const { name, stat } of files) {
   if (stat.size > 25 * MiB) throw new Error(name + ' exceeds the 25 MiB Pages limit');
 }
+
+// The Pages asset binding can stream a film without exposing Content-Length to the Function.
+const films = files.filter(f => f.name.endsWith('.mp4'));
+const sizes = Object.fromEntries(films.map(f => ['/' + f.name.replaceAll('\\', '/'), f.stat.size]));
+writeFileSync('tools/film-sizes.json', JSON.stringify(sizes, null, 2) + '\n');

@@ -1,12 +1,14 @@
 // Pages static assets ignore Range. Safari probes the first two bytes before playback.
 // Only the three films enter this function (see public/_routes.json).
+import sizes from '../../../tools/film-sizes.json' with { type: 'json' };
+
 export async function onRequest({ request, env }) {
   const asset = await env.ASSETS.fetch(request);
   if (asset.status !== 200 || !asset.headers.get('content-type')?.startsWith('video/mp4')) return asset;
 
   const headers = new Headers(asset.headers);
   headers.set('Accept-Ranges', 'bytes');
-  const size = Number(headers.get('Content-Length'));
+  const size = Number(headers.get('Content-Length')) || sizes[new URL(request.url).pathname];
   const range = /^bytes=(\d*)-(\d*)$/i.exec(request.headers.get('Range') || '');
   const validator = request.headers.get('If-Range');
   if (request.method !== 'GET' || !size || !range || (!range[1] && !range[2]) ||
