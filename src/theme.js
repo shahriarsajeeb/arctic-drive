@@ -54,8 +54,6 @@ const away = () => { if (!c || over) return; if (document.hidden) { c.held = run
 async function load() {
   if (!level || !(window.AudioContext || window.webkitAudioContext)) return;
   try {
-    const file = await fetch("assets/film/theme.m4a").then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error(`theme ${r.status}`)));
-    if (over) return;
     c = new (window.AudioContext || window.webkitAudioContext)();
     out = c.createGain(); out.gain.value = level; out.connect(c.destination);
     c.addEventListener("statechange", () => { show(); begin(); });
@@ -63,6 +61,9 @@ async function load() {
     button.addEventListener("click", e => { e.stopPropagation(); if (e.detail) button.blur(); if (c && running()) toggle(); else wake(); }); // after a click the next key belongs to the game again
     film.addEventListener("timeupdate", follow);
     setTimeout(show, 350); // a site the visitor often plays sound on may start by itself; ask only if it did not
+    // Register gesture handlers before waiting for the file, especially on slow connections.
+    const file = await fetch("assets/film/theme.m4a").then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error(`theme ${r.status}`)));
+    if (over) return;
     music = await c.decodeAudioData(file);
     if (over && !voice) return; begin();
   } catch (e) { console.warn("The opening plays without music:", e.message); if (c) { c.close(); c = null; } button.hidden = true; }

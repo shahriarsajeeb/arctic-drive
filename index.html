@@ -4,6 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="icon" href="data:,">
+    <link rel="preload" as="image" href="/assets/film/arctic-drive.jpg" fetchpriority="high">
+    <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/familjen-grotesk-latin-500-normal.woff2" crossorigin>
     <title>Arctic Drive</title>
     <meta name="description" content="A quiet night drive through Finnish Lapland, under the northern lights.">
     <style>
@@ -455,9 +457,9 @@
     <div id="pause" role="dialog" aria-modal="true" aria-labelledby="ph" hidden></div>
     <div id="load">
       <video id="film" poster="/assets/film/arctic-drive.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true">
-        <source src="/assets/film/arctic-drive.av1.mp4" type='video/mp4; codecs="av01.0.12M.10"' />
-        <source src="/assets/film/arctic-drive.hevc.mp4" type='video/mp4; codecs="hvc1.2.4.L150.B0"' />
-        <source src="/assets/film/arctic-drive.mp4" type='video/mp4; codecs="avc1.640032"' />
+        <source media="(prefers-reduced-motion: no-preference)" src="/assets/film/arctic-drive.av1.mp4" type='video/mp4; codecs="av01.0.12M.10"' />
+        <source media="(prefers-reduced-motion: no-preference)" src="/assets/film/arctic-drive.hevc.mp4" type='video/mp4; codecs="hvc1.2.4.L150.B0"' />
+        <source media="(prefers-reduced-motion: no-preference)" src="/assets/film/arctic-drive.mp4" type='video/mp4; codecs="avc1.640032"' />
       </video>
       <button id="tune" type="button" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" /><path class="wave" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /><path class="cross" d="M16 9.7l4.6 4.6M20.6 9.7L16 14.3" /></svg>

@@ -23,8 +23,16 @@ const faceRoad = (p, side, yaw = 0) => Math.atan2(p.tz * side, -p.tx * side) + y
 export class Places {
   constructor() { this.group = new THREE.Group(); this.glow = new Glow(1400); this.lamps = []; this.smokes = []; this.fires = []; this.solids = []; this.bays = []; this.parked = []; this.big = []; }
   lamp(p, c, w, glow = 1.6, R = .07) { this.lamps.push({ p, c, w }); if (glow) this.glow.add(p.x, p.y, p.z, c, glow, R); }
+  fetch() {
+    return this.files ??= Promise.all([
+      new Kit().load(),
+      document.fonts.load('500 60px Familjen').catch(() => {}),
+      document.fonts.load('400 40px Familjen').catch(() => {}),
+    ]);
+  }
   async load() {
-    await Promise.all(['500 60px Familjen', '400 40px Familjen'].map(f => document.fonts.load(f).catch(() => {}))); const K = this.K = await new Kit().load(); const G = this.group, R = rng(77); this.big = [];
+    const [kit] = await this.fetch();
+    const K = this.K = kit, G = this.group, R = rng(77); this.big = [];
     const flush = far => this.big.push(...K.flush(G, far));
     /** sets the kit's base on the ground at a road position, facing the road */
     const base = (i, d, yaw = 0, w = 1, l = 1) => { const p = atI(i, d), ry = faceRoad(p, d > 0 ? 1 : -1, yaw), c = Math.cos(ry), s = Math.sin(ry); let hi = -1e9, lo = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 0]]) { const x = a * w / 2, z = b * l / 2, h = terrainH(p.x + c * x + s * z, p.z - s * x + c * z); hi = Math.max(hi, h); lo = Math.min(lo, h); } K.base(p.x, hi + .1, p.z, ry); return { p, hi, lo, ry }; };

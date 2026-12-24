@@ -183,7 +183,7 @@ function mirror() { // rear view, every other frame, only when someone can see i
 
 (async () => {
   try {
-    const first = Promise.all([groundMaterials(), loadCar(r), sky.loadStars()]); forest.fetch(); fetchDeer(); const [mats, c] = await first; car = c; scene.add(car.root, sky.mesh, sky.stars);
+    const first = Promise.all([groundMaterials(), loadCar(r), sky.loadStars()]); forest.fetch(); fetchDeer(); places.fetch(); const [mats, c] = await first; car = c; scene.add(car.root, sky.mesh, sky.stars);
     scene.add(await buildCorridor(mats.roadMat, tick(.17, .30))); scene.add(await buildTerrain(mats.snow, tick(.30, .47))); await forest.load(tick(.47, .61)); scene.add(forest.group); props.build(forest.tykky); scene.add(props.group); await tick(.61, .64)(1); await places.load(); await herd.load(forest); traffic = new Traffic(car, places.glow, LOW); places.park(c => shell(car, c, false)); glass = new Glass(car); scene.add(places.group, herd.group, traffic.group, traffic.light, traffic.light.target, snow.group);
     place(Q.get('at') ? +Q.get('at') : (START[Q.get('from')] ?? START.village) / road.N); apply(); mood(0); try { sound.prepare(); } catch { /* no sound device: start() tries again */ } await car.display.ready.catch(() => {}); await tick(.64, .68)(1); resize(); addEventListener('resize', resize); 
     // Everything is drawn once behind the opening film, so no view has to be prepared later. The graphics driver prepares the

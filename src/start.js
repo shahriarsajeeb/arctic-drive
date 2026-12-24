@@ -1,5 +1,4 @@
-// The film has to be on the screen before the game's own code is read, because that blocks the page for about a second.
-// It also gets the line to itself at first, so that it does not stop later while the game's files come in.
+// Let the intro buffer before executing the preloaded game module and fetching scene assets.
 import { title } from "./title.js";
 import { theme } from "./theme.js";
 

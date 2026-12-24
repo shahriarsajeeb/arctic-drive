@@ -31,7 +31,7 @@ const daylight = lat => {
 let reached = 0;
 /** p = 0..1 of the loading work; `over` = seconds the light takes to get there */
 function progress(p, over = .35) {
-  if (p < reached) return;
+  if (p <= reached) return;
   reached = p;
   root.style.setProperty("--dark", `${(100 * (1 - p)).toFixed(2)}%`);
   root.style.setProperty("--over", `${over}s`);
@@ -51,26 +51,33 @@ const shown = new Promise(done => {
     requestAnimationFrame(() => setTimeout(done, 60));
   };
   let once = () => { once = () => {}; go(); };
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { film.removeAttribute("autoplay"); drop(); } // the poster stays
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { film.removeAttribute("autoplay"); drop(); once(); return; } // the poster stays
   if (!film.paused && film.readyState > 2) once();
-  film.addEventListener("playing", () => { once(); follow(); });
+  film.addEventListener("waiting", () => lines.forEach(l => l.pause()));
+  film.addEventListener("playing", () => { once(); follow(); lines.forEach(l => l.play()); });
+  film.addEventListener("error", () => { once(); lines.forEach(l => l.play()); });
   film.addEventListener("timeupdate", follow);
   setTimeout(() => once(), 900);
 });
 
 /**
  * Resolves when the film is far enough ahead of the picture not to stop any more. On a quick line that is `need` seconds of
- * it. A slow line fetches all of it first: the wait is as long either way, because the line is what everything waits for.
+ * it. A slow line gets up to `most` seconds of priority before the scene starts loading.
  */
 async function ahead(need, most = 15) {
   const t0 = performance.now(), past = () => (performance.now() - t0) / 1000;
-  for (let slow = false; past() < most; await new Promise(k => setTimeout(k, 80))) {
+  for (; past() < most; await new Promise(k => setTimeout(k, 80))) {
     if (film.error || film.networkState === 3 || !film.currentSrc) return; // no film
-    const b = film.buffered, to = b.length ? b.end(b.length - 1) : 0, all = film.duration || Infinity;
+    // A blocked autoplay or metadata-only preload must not hold up the game.
+    if (film.paused && film.networkState === film.NETWORK_IDLE) return;
+    const b = film.buffered, at = film.currentTime, all = film.duration || Infinity;
+    let to = 0;
+    for (let i = 0; i < b.length; i++) {
+      if (b.start(i) <= at + .05 && b.end(i) >= at) { to = b.end(i); break; }
+    }
     if (to >= all - .1 || (to > 3 && film.networkState === 1)) return; // 1: the browser has as much as it wants for now
-    slow ||= past() > 3.5;
-    if (!slow && to >= film.currentTime + need) return;
-    if (slow) progress(.16 + .08 * to / all, .4);
+    if (to >= at + need) return;
+    if (past() > 3.5) progress(.16 + .08 * to / all, .4);
   }
 }
 
