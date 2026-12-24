@@ -1,8 +1,18 @@
 # Arctic Drive
 
+**[Play Arctic Drive at arcticdrive.becodemy.com](https://arcticdrive.becodemy.com/)**
+
+[![Arctic Drive’s cinematic opening, filmed in-game on the snowy roads of Finnish Lapland](docs/arctic-drive-intro.webp)](https://arcticdrive.becodemy.com/assets/film/arctic-drive.mp4)
+
+[Watch the 26-second intro in 1440p](https://arcticdrive.becodemy.com/assets/film/arctic-drive.mp4) · For the original soundtrack, open the game and click **Click for sound** during the intro.
+
+## Run locally
+
     npm ci
     npm run dev      # preview
     npm run build    # static site in dist/
+
+## Controls
 
 | Key | Action |
 | --- | --- |
@@ -76,7 +86,7 @@ Asset credits are in `public/CREDITS.md`, and for visitors in `public/credits.ht
 
 ## Publishing
 
-The public site is [Arctic Drive](https://arctic-drive-1uk.pages.dev). Cloudflare Pages uses Direct Upload. A push to GitHub alone does not release a new version.
+The public site is [arcticdrive.becodemy.com](https://arcticdrive.becodemy.com/). Cloudflare Pages uses Direct Upload. A push to GitHub alone does not release a new version.
 
 From a clean checkout of the latest GitHub `master`, with Node 22.12+ and a Cloudflare login with Pages access, run these commands from the repository root so Wrangler includes the film Function.
 
@@ -89,5 +99,5 @@ The build reports the size of `dist/` and checks the Pages Free plan limits of 2
 
 - The HTML revalidates on every visit. Vite gives JavaScript bundles content hashes and a one-year cache lifetime. Static assets and hand tracking files cache for one day. Change the URL when replacing a stable asset that must update immediately.
 - The browser selects one full-resolution film. The Pages Function in `functions/assets/film/` handles single byte ranges for video playback. Keep `public/_routes.json` in sync with the three film names. Only those MP4 requests count toward the Functions quota.
-- Verify a release with `curl -i --range 0-1 https://arctic-drive-1uk.pages.dev/assets/film/arctic-drive.mp4 -o /dev/null -D -`. Expect HTTP 206 and a two-byte response. Test the actual Pages deployment because Vite preview does not run Pages Functions or apply `_headers`.
+- Verify a release with `curl --range 0-1 https://arcticdrive.becodemy.com/assets/film/arctic-drive.mp4 -o /dev/null -D -`. Expect HTTP 206 and a two-byte response. Test the actual Pages deployment because Vite preview does not run Pages Functions or apply `_headers`.
 - Use HTTPS for the camera. The hand model, worker and WebAssembly load only after hand control is enabled.
