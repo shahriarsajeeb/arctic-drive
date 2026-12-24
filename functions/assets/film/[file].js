@@ -1,5 +1,5 @@
 // Pages static assets ignore Range. Safari probes the first two bytes before playback.
-// Only the three films enter this function (see public/_routes.json).
+// Only the game and README videos enter this function (see public/_routes.json).
 import sizes from '../../../tools/film-sizes.json' with { type: 'json' };
 
 export async function onRequest({ request, env }) {

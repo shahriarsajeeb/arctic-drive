@@ -1,6 +1,7 @@
 {
   "version": 1,
   "include": [
+    "/assets/film/arctic-drive-intro.mp4",
     "/assets/film/arctic-drive.av1.mp4",
     "/assets/film/arctic-drive.hevc.mp4",
     "/assets/film/arctic-drive.mp4"
